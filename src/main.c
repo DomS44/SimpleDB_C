@@ -6,16 +6,25 @@
 #include "compiler.h"
 
 
-int main(){
+int main(int argc, char* argv[]){
+    if (argc < 2 || argv[1][0] == '\0') {
+        fprintf(stderr, "Must supply a database filename.\n");
+        fprintf(stderr, "Usage: %s <db_filename>\n", argv[0]);
+        exit(EXIT_FAILURE);
+    }
+
+    const char* filename = argv[1];
+
+    Table table;
+    db_open(&table, filename);
     InputBuffer* input_buffer = new_input_buffer();
-    Table* table = new_table();
 
     while(true){
         print_prompt();
         read_input(input_buffer);
 
         if(input_buffer->buffer[0] == '.'){
-            switch(do_meta_command(input_buffer, table)){
+            switch(do_meta_command(input_buffer, &table)){
                 case META_COMMAND_SUCCESS:
                     continue;
                 case META_COMMAND_UNRECOGNIZED_COMMAND:
@@ -36,7 +45,7 @@ int main(){
                 continue;
         }
 
-       switch(execute_statement(&statement, table)){
+       switch(execute_statement(&statement, &table)){
             case EXECUTE_SUCCESS:
                 printf("Executed.\n");
                 break;

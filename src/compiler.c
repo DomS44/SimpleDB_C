@@ -6,7 +6,7 @@
 MetaCommandResult do_meta_command(InputBuffer* input_buffer, Table* table){
     if(strcmp(input_buffer->buffer, ".exit") == 0){
         close_input_buffer(input_buffer);
-        free_table(table);
+        db_close(table);
         exit(EXIT_SUCCESS);
     }
     return META_COMMAND_UNRECOGNIZED_COMMAND;
@@ -16,9 +16,7 @@ PrepareResult prepare_statement(InputBuffer* input_buffer, Statement* statement)
     if(strncmp(input_buffer->buffer, "insert", 6) == 0 && (input_buffer->buffer[6] == ' ' || input_buffer->buffer[6] == '\0')){
         statement->type = STATEMENT_INSERT;
 
-        statement->row_to_insert.id = 0;
-        statement->row_to_insert.username[0] = '\0';
-        statement->row_to_insert.email[0] = '\0';
+        memset(&(statement->row_to_insert), 0, sizeof(Row));
 
         char* token = strtok(input_buffer->buffer, " ");
         short num_tokens = 0;
